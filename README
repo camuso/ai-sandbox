@@ -1,0 +1,109 @@
+AI Experiment Sandbox
+=====================
+
+A lightweight, reproducible framework for C/C++ and Bashbased AI experiments.
+It provides a clear directory hierarchy, smart logging, and Git-based version
+control to help you scale across WSL and Fedora environments.
+
+Features
+--------
+Modular directory layout for source, scripts, configs, data, and outputs
+
+CMake-compatible build system with log rotation and crash-dump safety
+
+Bash helpers for environment setup and experiment orchestration
+
+.gitignore tuned for build artifacts, logs, temp files, and IDE cruft
+
+Prerequisites
+-------------
+GCC or Clang (C/C++ compiler)
+
+CMake ≥ 3.10
+
+Bash ≥ 4.0
+
+Git for version control
+
+(Optional) Python 3 if you integrate Python-based tools
+
+Directory Structure
+-------------------
+The root of this repo contains:
+
+/src/ Source code (C/C++) and headersgg
+
+/scripts/ Bash utilities for setup, training, and evaluation
+
+/config/ Template .env, YAML/JSON configs
+
+/data/ Raw and processed datasets
+
+/build/ Out-of-source build directory
+
+/runs/ Experiment outputs: model checkpoints, metrics, plots
+
+/logs/ Rotated log files
+
+/archive/ Compressed backups of past runs
+
+Getting Started
+===============
+
+Clone the repo
+--------------
+git clone https://github.com/your-org/ai-experiment-sandbox.git
+cd ai-experiment-sandbox
+
+(Optional) Copy and edit your environment overrides
+---------------------------------------------------
+cp config/.env.example config/.env
+# Edit paths, hyperparameters, credentials, etc.
+
+Create and enter the build folder
+---------------------------------
+mkdir build && cd build
+
+Configure and build
+-------------------
+cmake ..  
+make -j$(nproc)
+
+Run an experiment
+-----------------
+
+./scripts/run_experiment.sh --config ../config/experiment.yaml
+
+View logs and outputs
+---------------------
+
+Check logs/ for detailed run information
+
+Inspect runs/ for model artifacts and results
+
+Cleaning Up
+===========
+
+To wipe build artifacts
+-----------------------
+cd build && make clean
+rm -rf *
+
+To remove all experiment data (use with caution)
+------------------------------------------------
+rm -rf runs/ logs/ archive/
+
+Contributing
+============
+Fork the repo and open a feature branch.
+
+Ensure new code follows the existing directory layout.
+
+Write or update tests in /tests/.
+
+Submit a pull request with a clear description and linked issue.
+
+License
+=======
+This project is licensed under the MIT License. See LICENSE for details.
+

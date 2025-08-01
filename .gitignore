@@ -1,0 +1,34 @@
+# 1) Build artifacts
+/build/                  # CMake/Make output
+/bin/                   # if you install binaries here
+/lib/                   # compiled libraries
+/CMakeFiles/            # CMake’s support dir
+CMakeCache.txt          # CMake cache
+
+# 2) Run-time outputs
+/runs/                  # experiment outputs
+/logs/                  # log files
+/archive/               # tar.gz’d old runs
+
+# 3) Intermediate & object files
+*.o                     # object files
+*.out                   # miscellaneous binaries
+*.a                     # static libraries
+*.so                    # shared libraries
+
+# 4) Temporary and backup files
+*~                      # editor backups
+*.swp                   # vim swap files
+*.tmp                   # temp dumps
+
+# 5) Environment files
+*.env                   # local overrides (if you ever add one)
+
+# 6) Crash dumps
+*.core
+
+# 7) OS / IDE cruft
+.DS_Store               # macOS Finder
+.vscode/                # VSCode workspace settings
+.idea/                  # JetBrains IDEs
+

@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+set -euo pipefail
+IFS=$'\n\t'
+
+# -----------------------------------------------------------------------------
+# setup_env.sh
+#
+# Installs C/C++ toolchain and defines PROJECT_ROOT.
+# Usage: ./setup_env.sh
+# -----------------------------------------------------------------------------
+
+install_system_deps() {
+  sudo apt-get update
+  sudo apt-get install -y \
+    build-essential \
+    cmake \
+    git
+}
+
+export_env_vars() {
+  export PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+  export PATH="$PROJECT_ROOT/bin:$PATH"
+  export LD_LIBRARY_PATH="$PROJECT_ROOT/lib:$LD_LIBRARY_PATH"
+}
+
+main() {
+  echo "🛠  Installing toolchain..."
+  install_system_deps
+  export_env_vars
+  echo "✅ Environment ready at $PROJECT_ROOT"
+}
+
+main "$@"
+

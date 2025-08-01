@@ -1,0 +1,91 @@
+#!/bin/bash
+#
+# runlog
+#
+
+[ -n "$MYDIR" ] || {
+	declare MYDIR=
+	MYDIR="$(dirname "$(readlink -f "$0")")"
+}
+
+declare usagestr="$(
+cat <<EOF
+
+$(basename "$0")
+\0
+EOF
+)"
+
+#** usage: print info and instructions to screen
+#
+# Global
+# 	usagestr
+#*
+usage() {
+	echo -e "$usagestr"
+}
+
+#** control_c: control-c trap
+#
+# Global
+#   CTLC_EXIT - bash environment variable
+#*
+control_c() {
+	echo -e "\nCtrl-c detected\nCleaning up and exiting."
+	exit $CTLC_EXIT
+}
+
+#** exitme
+#
+# Arguments
+#   $1 - exit code
+#   $2 - optional message
+#*
+exitme() {
+	local -i code="$1"
+	local msg="$2"
+
+	((code == 0)) && exit "$code"
+	echo -e "$msg"
+	usage
+	exit "$code"
+}
+
+#** main
+#*
+main() {
+        # Trap for control-c
+        trap control_c SIGINT
+
+	local timestamp=$(date +"%Y-%m-%d_%H%M%S")
+	local run_dir="$HOME/ai-sandbox/runs/$timestamp"
+	local log_file="$HOME/ai-sandbox/logs/run_$timestamp.log"
+	local max_logs=20
+
+	mkdir -p "$run_dir"
+	touch "$log_file"
+
+	echo "Run started at $timestamp" | tee -a "$log_file"
+
+	# Example: compile your C++ model
+	make -C "$HOME/ai-sandbox/scripts" >> "$log_file" 2>&1
+
+	# Run your AI program
+	"$HOME/ai-sandbox/scripts/my_model" --config "$HOME/ai-sandbox/config/params.cfg" >> "$log_file" 2>&1
+
+	echo "Run completed at $(date)" | tee -a "$log_file"
+
+	# Rotate logs
+	logs_dir="$HOME/ai-sandbox/logs"
+	total_logs=$(ls "$logs_dir"/run_*.log | wc -l)
+
+	if [ "$total_logs" -gt "$max_logs" ]; then
+	  oldest=$(ls -t "$logs_dir"/run_*.log | tail -n +$((max_logs+1)))
+	  echo "$oldest" | xargs rm -f
+	  echo "Rotated logs: deleted old logs to keep last $max_logs." | tee -a "$log_file"
+	fi
+
+	exitme 0
+}
+
+main "$@"

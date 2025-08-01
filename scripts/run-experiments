@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+set -euo pipefail
+IFS=$'\n\t'
+
+# -----------------------------------------------------------------------------
+# run_experiment.sh
+#
+# Orchestrates a run: loads config, builds, runs train & eval, logs, tags Git.
+# Usage: ./run_experiment.sh --config config/default.env
+# -----------------------------------------------------------------------------
+
+print_usage() {
+  cat << EOF
+Usage: $0 --config <path/to/config.env>
+EOF
+}
+
+# Parse args
+CONFIG_FILE=""
+while [[ $# -gt 0 ]]; do
+  case $1 in
+    --config) CONFIG_FILE="$2"; shift 2 ;;
+    *) echo "Unknown arg: $1"; print_usage; exit 1 ;;
+  esac
+done
+
+[[ -f "$CONFIG_FILE" ]] || { echo "Missing config: $CONFIG_FILE"; exit 1; }
+
+# Load config vars
+set -a
+source "$CONFIG_FILE"
+set +a
+
+# Prepare run directory
+TIMESTAMP="$(date +%Y%m%d_%H%M%S)"
+RUN_DIR="$PROJECT_ROOT/runs/$TIMESTAMP"
+mkdir -p "$RUN_DIR"
+
+# Copy config for traceability
+cp "$CONFIG_FILE" "$RUN_DIR/config.env"
+
+# Build code
+bash "$PROJECT_ROOT/scripts/build.sh"
+
+# Run training
+"$PROJECT_ROOT/build/train" \
+  --data_path "$DATA_PATH" \
+  --batch_size "$BATCH_SIZE" \
+  --epochs "$EPOCHS" \
+  --learning_rate "$LEARNING_RATE" \
+  2>&1 | tee "$RUN_DIR/train.log"
+
+# Run evaluation
+"$PROJECT_ROOT/build/evaluate" \
+  --run_dir "$RUN_DIR" \
+  2>&1 | tee "$RUN_DIR/eval.log"
+
+# Git tag the config snapshot
+git add "$RUN_DIR/config.env"
+git commit -m "Experiment @ $TIMESTAMP" || true
+
+echo "🎉 Run complete. Check $RUN_DIR for logs and outputs."
+

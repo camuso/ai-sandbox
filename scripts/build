@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -euo pipefail
+IFS=$'\n\t'
+
+# -----------------------------------------------------------------------------
+# build.sh
+#
+# Builds all C/C++ binaries via CMake into build/ directory.
+# Usage: ./build.sh
+# -----------------------------------------------------------------------------
+
+# Ensure environment is set
+source "$(dirname "$0")/setup_env.sh"
+
+mkdir -p "$PROJECT_ROOT/build"
+cd "$PROJECT_ROOT/build"
+
+cmake -DCMAKE_BUILD_TYPE=Release ..
+cmake --build . -- -j"$(nproc)"
+
+echo "✅ Build complete. Binaries in $PROJECT_ROOT/build"
+
